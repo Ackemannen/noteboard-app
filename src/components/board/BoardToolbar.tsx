@@ -21,7 +21,10 @@ interface BoardToolbarProps {
   noteCount: number;
   mode: CanvasMode;
   onModeChange: (mode: CanvasMode) => void;
+  /** Opens the share dialog (link, access requests, members). */
   onShare: () => void;
+  /** Access requests waiting for the owner (0 for everyone else). */
+  pendingRequests: number;
   /** People currently on the board. */
   sessions: PresenceSession[];
   chatOpen: boolean;
@@ -47,6 +50,7 @@ const SHORTCUTS: [string, string][] = [
   ["Click a thread or arrow", "Select it · Delete removes it"],
   ["H · V · T · A", "Pan · Select · Thread · Arrow tool"],
   ["C", "Open or close the board chat"],
+  ["Ctrl/⌘ + C · V · D", "Copy · paste · duplicate selected notes"],
 ];
 
 const shell =
@@ -58,6 +62,7 @@ export default function BoardToolbar({
   mode,
   onModeChange,
   onShare,
+  pendingRequests,
   sessions,
   chatOpen,
   unreadCount,
@@ -119,11 +124,19 @@ export default function BoardToolbar({
 
       <button
         onClick={onShare}
-        className={cn(shell, "gap-2 px-3 text-sm font-medium text-foreground/80 hover:bg-card")}
-        title="Copy share link"
+        className={cn(shell, "relative gap-2 px-3 text-sm font-medium text-foreground/80 hover:bg-card")}
+        title={pendingRequests ? `Share · ${pendingRequests} waiting to join` : "Share and manage access"}
       >
         <LinkIcon className="size-4" />
         <span className="hidden sm:inline">Share</span>
+        {pendingRequests > 0 && (
+          <span
+            className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-amber-500 px-1 text-[11px] font-semibold tabular-nums text-white ring-2 ring-card"
+            aria-label={`${pendingRequests} waiting to join`}
+          >
+            {pendingRequests > 9 ? "9+" : pendingRequests}
+          </span>
+        )}
       </button>
 
       <PresenceAvatars sessions={sessions} className={shell} />

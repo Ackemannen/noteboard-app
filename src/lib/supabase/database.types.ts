@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      board_access_requests: {
+        Row: {
+          board_id: string
+          created_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_access_requests_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_members: {
         Row: {
           board_id: string
@@ -269,8 +301,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      join_board: { Args: { p_board_id: string }; Returns: boolean }
+      board_access_info: {
+        Args: { p_board_id: string }
+        Returns: {
+          board_name: string
+          owner_avatar_url: string
+          owner_name: string
+          status: string
+        }[]
+      }
       mark_chat_read: { Args: { p_board_id: string }; Returns: string }
+      request_board_access: { Args: { p_board_id: string }; Returns: string }
+      respond_to_access_request: {
+        Args: { p_approve: boolean; p_board_id: string; p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

@@ -9,9 +9,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { cn } from "@/lib/utils";
-import { NOTE_SIZE, type Note } from "@/lib/notes";
+import type { Note } from "@/lib/notes";
 import {
   BOARD_RECT,
+  clampGroupOffset,
   distance,
   midpoint,
   noteRect,
@@ -340,12 +341,9 @@ export default function BoardCanvas(props: BoardCanvasProps) {
         const world = screenToWorld(point, cameraRef.current);
         // Clamp the shared offset (not each note) so a dragged group keeps its
         // shape and every note stays on the board.
-        const half = NOTE_SIZE / 2;
-        let dx = world.x - g.startWorld.x;
-        let dy = world.y - g.startWorld.y;
-        g.origins.forEach((origin) => {
-          dx = Math.min(BOARD_RECT.maxX - half - origin.x, Math.max(BOARD_RECT.minX + half - origin.x, dx));
-          dy = Math.min(BOARD_RECT.maxY - half - origin.y, Math.max(BOARD_RECT.minY + half - origin.y, dy));
+        const { x: dx, y: dy } = clampGroupOffset([...g.origins.values()], {
+          x: world.x - g.startWorld.x,
+          y: world.y - g.startWorld.y,
         });
         const positions = new Map<string, Point>();
         g.origins.forEach((origin, id) =>

@@ -176,7 +176,7 @@ export function useBoardNotes(boardId: string, initialNotes: Note[]) {
     setNotes((prev) => prev.map((note) => updates.get(note.id) ?? note));
   }, []);
 
-  /** Put notes back (undo) and save them right away; resolves once saved. */
+  /** Add notes (undo, paste, duplicate) and save them right away; resolves once saved. */
   const restoreNotes = useCallback(
     async (restored: Note[]) => {
       const ids = new Set(restored.map((note) => note.id));

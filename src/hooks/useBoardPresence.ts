@@ -65,6 +65,8 @@ export type NotesMoveMessage = {
 
 export type PresenceHandlers = {
   onRemoteNotesMove?: (message: NotesMoveMessage) => void;
+  /** The owner removed someone from the board (possibly you). */
+  onAccessRevoked?: (userId: string) => void;
 };
 
 /**
@@ -166,6 +168,10 @@ export function useBoardPresence(
         });
         setSessions(list);
         cursors.retain(new Set(list.map((session) => session.sessionId)));
+      })
+      .on("broadcast", { event: "access-revoked" }, ({ payload }) => {
+        const userId = (payload as { userId?: string })?.userId;
+        if (userId) handlersRef.current.onAccessRevoked?.(userId);
       })
       .on("broadcast", { event: "notes-move" }, ({ payload }) => {
         const message = payload as NotesMoveMessage;
@@ -297,5 +303,13 @@ export function useBoardPresence(
     if (moving.current) flushMoves(true);
   }, [flushMoves]);
 
-  return { sessions, cursors, sendCursor, sendNoteMoves, endNoteMoves };
+  /**
+   * Tell a removed member's open tabs to leave. Their data access already ended
+   * (RLS); this just closes the board for them instead of leaving it broken.
+   */
+  const announceAccessRevoked = useCallback((userId: string) => {
+    void channelRef.current?.send({ type: "broadcast", event: "access-revoked", payload: { userId } });
+  }, []);
+
+  return { sessions, cursors, sendCursor, sendNoteMoves, endNoteMoves, announceAccessRevoked };
 }

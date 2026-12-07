@@ -2,28 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Link as LinkIcon, LogOut, Pencil, StickyNote, Trash2, Users } from "lucide-react";
+import { Link as LinkIcon, LogOut, Pencil, StickyNote, Trash2, UserPlus, Users } from "lucide-react";
 import BoardThumbnail from "@/components/board/BoardThumbnail";
+import { timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { BoardSummary } from "./BoardList";
-
-const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 365 * 24 * 3600],
-  ["month", 30 * 24 * 3600],
-  ["week", 7 * 24 * 3600],
-  ["day", 24 * 3600],
-  ["hour", 3600],
-  ["minute", 60],
-];
-
-function timeAgo(iso: string) {
-  const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
-  for (const [unit, size] of UNITS) {
-    if (Math.abs(seconds) >= size) return relativeTime.format(Math.round(seconds / size), unit);
-  }
-  return "just now";
-}
 
 const actionButton =
   "grid size-8 place-items-center rounded-lg bg-card/90 text-foreground/80 shadow-sm backdrop-blur-sm transition-colors hover:bg-card";
@@ -71,6 +54,11 @@ export default function BoardCard({ board, onShare, onRename, onRemove }: BoardC
       {!board.isOwner && (
         <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground/80 shadow-sm backdrop-blur-sm">
           <Users className="size-3" /> Shared with you
+        </span>
+      )}
+      {board.pendingRequests > 0 && (
+        <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm">
+          <UserPlus className="size-3" /> {board.pendingRequests} waiting to join
         </span>
       )}
 

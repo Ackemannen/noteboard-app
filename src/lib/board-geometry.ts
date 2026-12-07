@@ -183,3 +183,17 @@ export function clampToBoard(point: Point, board: Rect = BOARD_RECT): Point {
     y: Math.min(board.maxY - half, Math.max(board.minY + half, point.y)),
   };
 }
+
+/**
+ * Limit how far a group of notes (given by their centers) may move, so every
+ * note stays on the board and the group keeps its shape.
+ */
+export function clampGroupOffset(centers: Point[], offset: Point, board: Rect = BOARD_RECT): Point {
+  const half = NOTE_SIZE / 2;
+  let { x, y } = offset;
+  for (const c of centers) {
+    x = Math.min(board.maxX - half - c.x, Math.max(board.minX + half - c.x, x));
+    y = Math.min(board.maxY - half - c.y, Math.max(board.minY + half - c.y, y));
+  }
+  return { x, y };
+}

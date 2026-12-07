@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, X } from "lucide-react";
+import { CopyPlus, Trash2, X } from "lucide-react";
 import { NOTE_COLORS, type NoteColor } from "@/lib/notes";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,7 @@ interface SelectionBarProps {
   count: number;
   onColor: (color: NoteColor) => void;
   onDelete: () => void;
+  onDuplicate: () => void;
   onClear: () => void;
 }
 
@@ -18,6 +19,7 @@ export default function SelectionBar({
   count,
   onColor,
   onDelete,
+  onDuplicate,
   onClear,
 }: SelectionBarProps) {
   if (count === 0) return null;
@@ -40,6 +42,14 @@ export default function SelectionBar({
         />
       ))}
       <div className="mx-1 h-5 w-px bg-border" />
+      <button
+        onClick={onDuplicate}
+        className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-foreground/80 hover:bg-muted"
+        title="Duplicate (Ctrl/⌘ + D)"
+      >
+        <CopyPlus className="size-4" />
+        <span className="hidden sm:inline">Duplicate</span>
+      </button>
       <button
         onClick={onDelete}
         className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15"

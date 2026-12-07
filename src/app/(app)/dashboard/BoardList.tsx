@@ -16,6 +16,8 @@ export type BoardSummary = {
   lastActivity: string;
   isOwner: boolean;
   memberCount: number;
+  /** Access requests waiting for me (owner only). */
+  pendingRequests: number;
   noteCount: number;
   previewNotes: ThumbnailNote[];
 };

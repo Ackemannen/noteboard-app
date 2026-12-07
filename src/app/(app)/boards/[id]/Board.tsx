@@ -11,6 +11,15 @@ import NavigatorPanel, {
 } from "@/components/board/NavigatorPanel";
 import NoteModal from "@/components/board/NoteModal";
 import SelectionBar from "@/components/board/SelectionBar";
+import ShareDialog from "@/components/board/ShareDialog";
+import { useAccessRequests, type PendingRequest } from "@/hooks/useAccessRequests";
+import {
+  cloneGroup,
+  notesAsText,
+  readNoteClipboard,
+  writeNoteClipboard,
+  type NoteClipboard,
+} from "@/lib/clipboard";
 import RemoteCursors from "@/components/board/RemoteCursors";
 import ChatPanel from "@/components/chat/ChatPanel";
 import { useBoardChat, type ChatSnapshot } from "@/hooks/useBoardChat";
@@ -27,11 +36,14 @@ import { useViewportSize } from "@/hooks/useViewportSize";
 import {
   BOARD_RECT,
   centerOn,
+  clampGroupOffset,
   clampToBoard,
   fitRect,
   noteRect,
   notesBounds,
   padRect,
+  screenToWorld,
+  visibleWorldRect,
   zoomAt,
   type Camera,
   type Point,
@@ -45,10 +57,14 @@ export interface BoardProps {
   initialNotes: Note[];
   initialConnections: Connection[];
   initialChat: ChatSnapshot;
-  /** True the first time this user opens the board through a share link. */
-  justJoined: boolean;
+  /** Pending access requests (only loaded for the owner). */
+  initialRequests: PendingRequest[];
+  isOwner: boolean;
   currentUser: CurrentUser;
 }
+
+/** How far a duplicate (or repeated paste) is offset from the original. */
+const COPY_OFFSET = 24;
 
 const ZOOM_STEP = 1.25;
 
@@ -79,7 +95,8 @@ export default function Board({
   initialNotes,
   initialConnections,
   initialChat,
-  justJoined,
+  initialRequests,
+  isOwner,
   currentUser,
 }: BoardProps) {
   const router = useRouter();
@@ -155,10 +172,19 @@ export default function Board({
     return byNote;
   }, [remoteMovers]);
 
-  const { sessions, cursors, sendCursor, sendNoteMoves, endNoteMoves } = useBoardPresence(
+  const { sessions, cursors, sendCursor, sendNoteMoves, endNoteMoves, announceAccessRevoked } =
+    useBoardPresence(
     boardId,
     currentUser,
-    { onRemoteNotesMove: handleRemoteNotesMove }
+    {
+      onRemoteNotesMove: handleRemoteNotesMove,
+      onAccessRevoked: (userId) => {
+        if (userId !== currentUser.id) return;
+        toast(`Your access to "${boardName}" was removed`);
+        router.replace("/dashboard");
+        router.refresh();
+      },
+    }
   );
   const sortedNotes = useMemo(() => sortByZ(notes), [notes]);
   const viewport = useViewportSize();
@@ -180,18 +206,21 @@ export default function Board({
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
+  // Sharing: the owner approves who gets in
+  const [shareOpen, setShareOpen] = useState(false);
+  const { requests, respond } = useAccessRequests(boardId, isOwner, initialRequests, (request) =>
+    toast(`${request.profile?.name ?? "Someone"} wants to join this board`, {
+      duration: 10000,
+      action: { label: "Review", onClick: () => setShareOpen(true) },
+    })
+  );
+
   // Notes can disappear (deleted by someone else); never keep them selected.
   const notesById = useMemo(() => new Map(notes.map((note) => [note.id, note])), [notes]);
   const liveSelection = useMemo(() => {
     const ids = new Set(notes.map((note) => note.id));
     return selection.filter((id) => ids.has(id));
   }, [notes, selection]);
-
-  useEffect(() => {
-    if (!justJoined) return;
-    toast.success(`You joined "${boardName}"`);
-    router.refresh(); // so the sidebar lists the board
-  }, [justJoined, boardName, router]);
 
   // ---------------------------------------------------------------------------
   // Note operations
@@ -372,16 +401,73 @@ export default function Board({
     }
   };
 
-  const share = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/boards/${boardId}`);
-    toast.success("Share link copied");
-  };
+  // ---------------------------------------------------------------------------
+  // Copy, paste, duplicate
+  // ---------------------------------------------------------------------------
+  const pasteCount = useRef(0);
+
+  /** Add copies of notes (and the threads/arrows between them) and select the copies. */
+  const insertCopies = useCallback(
+    async (source: Note[], sourceConnections: Connection[], wantedOffset: Point) => {
+      if (source.length === 0) return;
+      const offset = clampGroupOffset(source, wantedOffset);
+      const copies = cloneGroup(source, sourceConnections, offset, maxZ(notesRef.current));
+      setSelection(copies.notes.map((note) => note.id));
+      setSelectedConnectionId(null);
+      await restoreNotes(copies.notes); // saved first: connections point at them
+      await restoreConnections(copies.connections);
+    },
+    [restoreNotes, restoreConnections]
+  );
+
+  const selectedGroup = useCallback(() => {
+    const ids = new Set(liveSelection);
+    return {
+      notes: notes.filter((note) => ids.has(note.id)),
+      connections: liveConnections.filter((c) => ids.has(c.fromId) && ids.has(c.toId)),
+    };
+  }, [liveSelection, notes, liveConnections]);
+
+  const duplicateSelection = useCallback(() => {
+    const group = selectedGroup();
+    void insertCopies(group.notes, group.connections, { x: COPY_OFFSET, y: COPY_OFFSET });
+  }, [selectedGroup, insertCopies]);
+
+  /**
+   * Paste next to the originals if they're in view (each paste a step further),
+   * otherwise in the middle of the screen (e.g. pasting into another board).
+   */
+  const pasteClipboard = useCallback(
+    (clip: NoteClipboard) => {
+      const bounds = notesBounds(clip.notes)!;
+      const center = { x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.maxY) / 2 };
+      const view = visibleWorldRect(cameraRef.current, viewport);
+      const inView =
+        center.x >= view.minX && center.x <= view.maxX && center.y >= view.minY && center.y <= view.maxY;
+      pasteCount.current += 1;
+      const screenMiddle = screenToWorld(
+        { x: viewport.width / 2, y: viewport.height / 2 },
+        cameraRef.current
+      );
+      void insertCopies(
+        clip.notes,
+        clip.connections,
+        inView
+          ? { x: COPY_OFFSET * pasteCount.current, y: COPY_OFFSET * pasteCount.current }
+          : { x: screenMiddle.x - center.x, y: screenMiddle.y - center.y }
+      );
+    },
+    [viewport, cameraRef, insertCopies]
+  );
 
   // ---------------------------------------------------------------------------
   // Keyboard shortcuts (handlers read the latest state through a ref)
   // ---------------------------------------------------------------------------
   const shortcutState = useRef({
     modalOpen: false,
+    selectedGroup,
+    duplicateSelection,
+    pasteClipboard,
     selectedConnectionId,
     removeConnections,
     selection: liveSelection,
@@ -395,7 +481,10 @@ export default function Board({
   });
   useLayoutEffect(() => {
     shortcutState.current = {
-      modalOpen: modal !== null,
+      modalOpen: modal !== null || shareOpen,
+      selectedGroup,
+      duplicateSelection,
+      pasteClipboard,
       selectedConnectionId,
       removeConnections,
       selection: liveSelection,
@@ -418,6 +507,11 @@ export default function Board({
       if (mod && e.key.toLowerCase() === "a") {
         e.preventDefault();
         setSelection(s.notes.map((note) => note.id));
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "d") {
+        e.preventDefault(); // not the browser's bookmark dialog
+        if (s.selection.length) s.duplicateSelection();
         return;
       }
       if (mod || e.altKey) return; // leave browser shortcuts alone
@@ -492,6 +586,37 @@ export default function Board({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Ctrl+C / Ctrl+V on selected notes. Native copy/paste events give clipboard
+  // access without a permission prompt, and text copying elsewhere is untouched.
+  useEffect(() => {
+    const onCopy = (e: ClipboardEvent) => {
+      const s = shortcutState.current;
+      if (s.modalOpen || isTyping(e.target) || window.getSelection()?.toString()) return;
+      const group = s.selectedGroup();
+      if (group.notes.length === 0) return;
+      const clip: NoteClipboard = { text: notesAsText(group.notes), ...group };
+      e.clipboardData?.setData("text/plain", clip.text);
+      e.preventDefault();
+      writeNoteClipboard(clip);
+      pasteCount.current = 0;
+      toast(`Copied ${group.notes.length} ${group.notes.length === 1 ? "note" : "notes"}`);
+    };
+    const onPaste = (e: ClipboardEvent) => {
+      const s = shortcutState.current;
+      if (s.modalOpen || isTyping(e.target)) return;
+      const clip = readNoteClipboard(e.clipboardData?.getData("text/plain") ?? "");
+      if (!clip) return;
+      e.preventDefault();
+      s.pasteClipboard(clip);
+    };
+    document.addEventListener("copy", onCopy);
+    document.addEventListener("paste", onPaste);
+    return () => {
+      document.removeEventListener("copy", onCopy);
+      document.removeEventListener("paste", onPaste);
+    };
+  }, []);
+
   const closeModal = useCallback(() => setModal(null), []);
 
   return (
@@ -560,7 +685,8 @@ export default function Board({
         noteCount={notes.length}
         mode={mode}
         onModeChange={setMode}
-        onShare={share}
+        onShare={() => setShareOpen(true)}
+        pendingRequests={isOwner ? requests.length : 0}
         sessions={sessions}
         chatOpen={chatOpen}
         unreadCount={chat.unreadCount}
@@ -604,6 +730,7 @@ export default function Board({
         count={liveSelection.length}
         onColor={(color) => colorNotes(liveSelection, color)}
         onDelete={() => deleteNotes(liveSelection)}
+        onDuplicate={duplicateSelection}
         onClear={() => setSelection([])}
       />
 
@@ -620,6 +747,19 @@ export default function Board({
         onResetZoom={resetZoom}
         onFit={fitAll}
       />
+
+      {shareOpen && (
+        <ShareDialog
+          boardId={boardId}
+          boardName={boardName}
+          myId={currentUser.id}
+          isOwner={isOwner}
+          requests={requests}
+          onRespond={respond}
+          onMemberRemoved={announceAccessRevoked}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
 
       <NoteModal
         key={modal ? (modal.note?.id ?? "new") : "closed"}

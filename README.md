@@ -19,7 +19,11 @@ TypeScript and Tailwind CSS 4.
 - 🧭 Hover sidebar with your boards and boards shared with you
 - 🗂️ Dashboard with live board thumbnails, search, filters, sorting and inline rename
 - 🔐 Email/password and Google sign-in
-- 🔗 Share links. Opening a board's link adds you as a collaborator
+- 🔗 Share links with approval: people who open a board's link ask to join, the owner
+  approves or declines, and can remove members again at any time
+- 💬 Board chat with read receipts, edits, and messages that point at a note
+- 🧵 Pinned threads and arrows between notes · 📋 copy, paste and duplicate (Ctrl/⌘ + C · V · D)
+- 🌙 Light, dark or system theme
 - ⚡ Live sync between everyone viewing a board (Supabase Realtime)
 
 ## 🚀 Getting started
@@ -107,8 +111,12 @@ To enable deploys, add these repository secrets (Settings → Secrets and variab
 | Table | Purpose |
 | --- | --- |
 | `boards` | A board and its owner. Only the owner can rename or delete it |
-| `board_members` | Who can access a board. The owner is added automatically; `join_board()` adds people who open a share link |
+| `board_members` | Who can access a board. The owner is added automatically; others join when the owner approves their request |
+| `board_access_requests` | Requests to join a board (`pending` / `approved` / `denied`), created by `request_board_access()` and answered by the owner via `respond_to_access_request()` |
 | `notes` | Sticky notes (text, color, position, rotation, stacking order `z`) belonging to a board |
+| `connections` | Threads and arrows between two notes |
+| `messages` · `chat_reads` | Board chat and when each member last read it |
+| `profiles` | Name and avatar per user, synced from sign-in; visible to people you share a board with |
 
 Row Level Security is enabled on every table: users only ever see boards they're a member of.
 

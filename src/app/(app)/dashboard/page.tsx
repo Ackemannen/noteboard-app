@@ -20,6 +20,16 @@ export default async function DashboardPage() {
 
   if (error) console.error("Failed to load boards:", error);
 
+  // Requests waiting on boards I own (RLS: owners see their boards' requests).
+  const { data: pending } = await supabase
+    .from("board_access_requests")
+    .select("board_id")
+    .eq("status", "pending");
+  const pendingByBoard = new Map<string, number>();
+  for (const { board_id } of pending ?? []) {
+    pendingByBoard.set(board_id, (pendingByBoard.get(board_id) ?? 0) + 1);
+  }
+
   const boards: BoardSummary[] = (data ?? []).map((board) => {
     const notes = [...board.notes].sort((a, b) => a.z - b.z);
     const lastActivity = notes.reduce(
@@ -33,6 +43,7 @@ export default async function DashboardPage() {
       lastActivity,
       isOwner: board.owner_id === user.id,
       memberCount: board.board_members[0]?.count ?? 1,
+      pendingRequests: board.owner_id === user.id ? (pendingByBoard.get(board.id) ?? 0) : 0,
       noteCount: notes.length,
       previewNotes: notes.map(({ x, y, color, rotation }) => ({ x, y, color, rotation })),
     };

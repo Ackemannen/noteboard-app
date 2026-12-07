@@ -84,7 +84,7 @@ export function useBoardConnections(boardId: string, initial: Connection[]) {
     setConnections((prev) => prev.filter((c) => !ids.includes(c.id)));
   }, []);
 
-  /** Bring back connections (undo). Their notes must already be saved. */
+  /** Add connections by id (undo, paste, duplicate). Their notes must already be saved. */
   const restoreConnections = useCallback(
     async (restored: Connection[]) => {
       if (restored.length === 0) return;
