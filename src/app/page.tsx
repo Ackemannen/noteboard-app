@@ -36,7 +36,7 @@ export default async function Landing() {
   const user = await getUser();
 
   return (
-    <div className="min-h-dvh bg-background bg-[radial-gradient(ellipse_at_top_left,#fef3c7_0%,transparent_40%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(245,158,11,0.08)_0%,transparent_40%)]">
+    <div className="min-h-dvh bg-background bg-[radial-gradient(ellipse_at_top_left,#fef3c7_0%,transparent_40%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.16)_0%,transparent_40%)]">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <Logo size={36} priority />
@@ -70,7 +70,7 @@ export default async function Landing() {
             Pin it up. Thread it together. Work it out live.
           </h1>
           <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-muted-foreground text-pretty">
-            Sticky notes, pinned threads and arrows on an endless cork board. Everyone on the
+            Sticky notes, pinned threads and arrows on a big shared cork board. Everyone on the
             board sees each other&apos;s cursors and every note move as it happens.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">

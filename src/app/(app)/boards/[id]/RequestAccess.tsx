@@ -90,7 +90,7 @@ export default function RequestAccess({
           : `You don't have access to this board yet. Ask ${owner} to let you in.`;
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background bg-[radial-gradient(ellipse_at_top,#fef3c7_0%,transparent_55%)] px-4 py-12 pl-[4.5rem] dark:bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.08)_0%,transparent_55%)]">
+    <div className="flex min-h-dvh items-center justify-center bg-background bg-[radial-gradient(ellipse_at_top,#fef3c7_0%,transparent_55%)] px-4 py-12 pl-[4.5rem] dark:bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.16)_0%,transparent_55%)]">
       <main className="w-full max-w-md rounded-2xl bg-card p-8 text-center shadow-xl ring-1 ring-border animate-in fade-in-0 zoom-in-95 duration-300">
         {/* A pinned padlock on a scrap of cork */}
         <div

@@ -474,7 +474,7 @@ export default function BoardCanvas(props: BoardCanvasProps) {
     <div
       ref={viewportRef}
       className={cn(
-        "fixed inset-0 touch-none select-none overflow-hidden bg-[#2a1d14] outline-none dark:bg-[#140e0a]",
+        "fixed inset-0 touch-none select-none overflow-hidden bg-[#2a1d14] outline-none dark:bg-[#0c0f17]",
         isGrabbing
           ? "cursor-grabbing [&_*]:cursor-grabbing"
           : isSpaceHeld || mode === "pan"

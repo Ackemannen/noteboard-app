@@ -94,7 +94,7 @@ export default function Sidebar({
         aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
       >
         <Logo size={36} priority />
-        <Label expanded={expanded} className="text-lg font-bold text-blue-600">
+        <Label expanded={expanded} className="text-lg font-bold text-blue-600 dark:text-blue-400">
           Collaboard
         </Label>
       </button>

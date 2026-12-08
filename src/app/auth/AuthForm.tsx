@@ -123,10 +123,10 @@ export default function AuthForm({
   };
 
   return (
-    <div className="relative mx-auto flex min-h-dvh flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,#fef3c7_0%,transparent_55%)] px-6 py-8 dark:bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.1)_0%,transparent_55%)]">
+    <div className="relative mx-auto flex min-h-dvh flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,#fef3c7_0%,transparent_55%)] px-6 py-8 dark:bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.16)_0%,transparent_55%)]">
       <div className="w-full bg-yellow-200 border-yellow-300 rounded-lg shadow-2xl md:mt-0 sm:max-w-md xl:p-0 relative z-10 rotate-1">
         <div className="transform -translate-y-1/2 w-26 h-8 m-auto bg-white/60 rounded-sm shadow-sm border border-gray-200"></div>
-        <Link href="/" className="absolute top-4 left-4" aria-label="Back">
+        <Link href="/" className="absolute top-4 left-4 text-gray-700 hover:text-gray-900" aria-label="Back">
           <ArrowLeft />
         </Link>
         <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
@@ -142,7 +142,7 @@ export default function AuthForm({
             variant="outline"
             onClick={handleGoogle}
             disabled={loading}
-            className="w-full cursor-pointer border-black/10 bg-white text-gray-900 hover:bg-gray-50 hover:text-gray-900"
+            className="w-full cursor-pointer border-black/10 bg-white text-gray-900 hover:bg-gray-50 hover:text-gray-900 dark:border-black/10 dark:bg-white dark:hover:bg-gray-50"
           >
             <GoogleIcon />
             Continue with Google

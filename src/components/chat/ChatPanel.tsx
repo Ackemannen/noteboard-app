@@ -292,7 +292,7 @@ function MessageItem({
   const status = message.pending ? (
     <Clock className="size-3" aria-label="Sending" />
   ) : readerNames.length > 0 ? (
-    <CheckCheck className="size-3.5 text-blue-500" aria-label={`Read by ${listNames(readerNames)}`} />
+    <CheckCheck className="size-3.5 text-blue-500 dark:text-blue-400" aria-label={`Read by ${listNames(readerNames)}`} />
   ) : (
     <Check className="size-3.5" aria-label="Sent" />
   );

@@ -108,7 +108,7 @@ export default function NavigatorPanel({
           <Maximize className="size-4" />
         </button>
         <button
-          className={cn(iconButton, open && "bg-blue-50 dark:bg-blue-500/15 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-500/25")}
+          className={cn(iconButton, open && "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-500/25")}
           onClick={toggle}
           title={open ? "Hide map" : "Show map"}
           aria-pressed={open}

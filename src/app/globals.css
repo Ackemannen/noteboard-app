@@ -29,8 +29,9 @@
   --color-ring: var(--ring);
 }
 
-/* Warm-tinted neutrals (hue ~70) so the UI sits well next to the cork board.
-   One accent: blue. */
+/* Light: warm-tinted neutrals (hue ~70) that sit well next to the cork.
+   Dark: cool ink neutrals (hue ~265) from the logo's blue, so the blue accent
+   belongs and the warm cork boards stand out against it. One accent: blue. */
 :root {
   --radius: 0.625rem;
   --background: oklch(0.985 0.004 75);
@@ -54,24 +55,24 @@
 }
 
 .dark {
-  --background: oklch(0.17 0.006 60);
-  --foreground: oklch(0.95 0.006 75);
-  --card: oklch(0.215 0.007 60);
-  --card-foreground: oklch(0.95 0.006 75);
-  --popover: oklch(0.235 0.008 60);
-  --popover-foreground: oklch(0.95 0.006 75);
+  --background: oklch(0.16 0.016 268);
+  --foreground: oklch(0.96 0.006 268);
+  --card: oklch(0.235 0.022 268);
+  --card-foreground: oklch(0.96 0.006 268);
+  --popover: oklch(0.26 0.024 268);
+  --popover-foreground: oklch(0.96 0.006 268);
   --primary: oklch(0.62 0.19 260);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.27 0.008 60);
-  --secondary-foreground: oklch(0.95 0.006 75);
-  --muted: oklch(0.27 0.008 60);
-  --muted-foreground: oklch(0.72 0.01 70);
-  --accent: oklch(0.29 0.009 60);
-  --accent-foreground: oklch(0.95 0.006 75);
+  --secondary: oklch(0.3 0.024 268);
+  --secondary-foreground: oklch(0.96 0.006 268);
+  --muted: oklch(0.3 0.024 268);
+  --muted-foreground: oklch(0.74 0.02 268);
+  --accent: oklch(0.33 0.028 268);
+  --accent-foreground: oklch(0.96 0.006 268);
   --destructive: oklch(0.68 0.17 22.2);
-  --border: oklch(1 0.01 75 / 11%);
-  --input: oklch(1 0.01 75 / 15%);
-  --ring: oklch(0.66 0.17 260);
+  --border: oklch(0.85 0.03 268 / 16%);
+  --input: oklch(0.85 0.03 268 / 20%);
+  --ring: oklch(0.68 0.16 260);
 }
 
 @layer base {

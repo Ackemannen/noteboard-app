@@ -95,7 +95,7 @@ export default function Minimap({
     <svg
       width={width}
       height={height}
-      className="block cursor-pointer touch-none rounded-lg bg-[#2a1d14] dark:bg-[#140e0a]"
+      className="block cursor-pointer touch-none rounded-lg bg-[#2a1d14] dark:bg-[#0c0f17]"
       onPointerDown={handlePointerDown}
       onPointerMove={(e) => grab.current && moveTo(toWorld(e))}
       onPointerUp={() => (grab.current = null)}
